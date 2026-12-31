@@ -1,9 +1,17 @@
 package com.example.tictactoe.domain.service;
 
+import com.example.tictactoe.datasource.repository.GameRepository;
 import com.example.tictactoe.domain.model.Game;
 import com.example.tictactoe.domain.model.GameBoard;
 
 public class GameServiceImpl implements GameService{
+
+    private final GameRepository repository;
+
+    public GameServiceImpl(GameRepository repository) {
+        this.repository = repository;
+    }
+
     @Override
     public GameBoard getNextMove(Game game) {
         return game.getBoard();
@@ -11,7 +19,22 @@ public class GameServiceImpl implements GameService{
 
     @Override
     public void validateBoard(Game game) {
+        Game saved = repository.get(game.getId());
+        if (saved == null) {
+            throw new IllegalArgumentException("Game not found: " + game.getId());
+        }
 
+        int[][] savedField = saved.getBoard().getField();
+        int[][] newField = game.getBoard().getField();
+
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                if (savedField[row][col] != 0 && savedField[row][col] != newField[row][col]) {
+                    throw new IllegalArgumentException(
+                            "Occupied cell [" + row + "][" + col + "] was modified");
+                }
+            }
+        }
     }
 
     @Override
